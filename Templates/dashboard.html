@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeCraftHub: Your Learning Management Platform</title>
+  <style>
+    :root {
+      --primary: #8B5CF6;
+      --success: #F59E0B;
+      --delete: #EF4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 2rem;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.success {
+      background: rgba(245, 158, 11, 0.12);
+      color: #92400e;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .message.error {
+      background: rgba(239, 68, 68, 0.12);
+      color: #991b1b;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .message.info {
+      background: rgba(139, 92, 246, 0.12);
+      color: #5b21b6;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-weight: 700;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      grid-column: 1 / -1;
+    }
+
+    .btn-primary {
+      background: #8B5CF6;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-success {
+      background: #F59E0B;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: #EF4444;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: #8B5CF6;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      background: #fafafa;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .status-not-started {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .status-in-progress {
+      background: rgba(139, 92, 246, 0.12);
+      color: #6d28d9;
+    }
+
+    .status-completed {
+      background: rgba(245, 158, 11, 0.12);
+      color: #92400e;
+    }
+
+    .loading {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .loading.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #8B5CF6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 0;
+    }
+
+    .inline-input,
+    .inline-textarea,
+    .inline-select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .inline-textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="header">
+      <h1>CodeCraftHub: Your Learning Management Platform</h1>
+      <p>Create, update, and manage courses through backend API operations.</p>
+    </section>
+
+    <div id="messageBox" class="message"></div>
+
+    <section class="card">
+      <h2>Add Course</h2>
+
+      <div id="loadingBox" class="loading">
+        <div class="spinner"></div>
+        <span id="loadingText">Loading...</span>
+      </div>
+
+      <form id="courseForm">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required />
+        </div>
+
+        <div class="field">
+          <label for="target_date">Target Date</label>
+          <input id="target_date" name="target_date" type="date" required />
+        </div>
+
+        <div class="field full-width">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status" required>
+            <option value="">Select status</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn-primary" id="submitButton">Add Course</button>
+          <button type="button" class="btn-secondary" id="resetButton">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Course List</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Target Date</th>
+              <th>Status</th>
+              <th>Created At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="coursesBody">
+            <tr>
+              <td colspan="7" class="empty">Loading courses...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE_URL = '[YOUR_BACKEND_URL]/api/courses';
+
+    const form = document.getElementById('courseForm');
+    const submitButton = document.getElementById('submitButton');
+    const resetButton = document.getElementById('resetButton');
+    const coursesBody = document.getElementById('coursesBody');
+    const messageBox = document.getElementById('messageBox');
+    const loadingBox = document.getElementById('loadingBox');
+    const loadingText = document.getElementById('loadingText');
+
+    let courses = [];
+    let editingCourseId = null;
+
+    function showMessage(message, type) {
+      messageBox.textContent = message;
+      messageBox.className = 'message show ' + type;
+      clearTimeout(showMessage.timer);
+      showMessage.timer = setTimeout(() => {
+        messageBox.className = 'message';
+        messageBox.textContent = '';
+      }, 3500);
+    }
+
+    function showLoading(text) {
+      loadingText.textContent = text || 'Loading...';
+      loadingBox.classList.add('show');
+    }
+
+    function hideLoading() {
+      loadingBox.classList.remove('show');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      if (isNaN(date.getTime())) return escapeHtml(value);
+      return date.toLocaleDateString();
+    }
+
+    function statusBadge(status) {
+      const s = (status || '').toLowerCase();
+      let cls = 'status-not-started';
+      if (s === 'in progress') cls = 'status-in-progress';
+      if (s === 'completed') cls = 'status-completed';
+      return '<span class="status-badge ' + cls + '">' + escapeHtml(status || '-') + '</span>';
+    }
+
+    function validateCourse(data) {
+      if (!data.name.trim()) return 'Name is required.';
+      if (!data.description.trim()) return 'Description is required.';
+      if (!data.target_date) return 'Target date is required.';
+      if (!data.status) return 'Status is required.';
+
+      const allowed = ['Not Started', 'In Progress', 'Completed'];
+      if (!allowed.includes(data.status)) {
+        return 'Status must be Not Started, In Progress, or Completed.';
+      }
+
+      return null;
+    }
+
+    function resetForm() {
+      form.reset();
+      editingCourseId = null;
+      submitButton.textContent = 'Add Course';
+    }
+
+    function getFormData() {
+      return {
+        name: document.getElementById('name').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        target_date: document.getElementById('target_date').value,
+        status: document.getElementById('status').value
+      };
+    }
+
+    async function readResponse(response) {
+      let result;
+      try {
+        result = await response.json();
+      } catch (e) {
+        throw new Error('Invalid server response.');
+      }
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || 'API request failed.');
+      }
+
+      return result;
+    }
+
+    async function loadCourses() {
+      showLoading('Fetching courses...');
+      try {
+        const response = await fetch(API_BASE_URL);
+        const result = await readResponse(response);
+        courses = Array.isArray(result.data) ? result.data : [];
+        renderCourses();
+      } catch (error) {
+        coursesBody.innerHTML = '<tr><td colspan="7" class="empty">' + escapeHtml(error.message) + '</td></tr>';
+        showMessage(error.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function createCourse(data) {
+      showLoading('Saving course...');
+      try {
+        const response = await fetch(API_BASE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await readResponse(response);
+        showMessage(result.message || 'Course created successfully.', 'success');
+        resetForm();
+        await loadCourses();
+      } catch (error) {
+        showMessage(error.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function saveInlineEdit(id) {
+      const row = document.getElementById('row-' + id);
+      const data = {
+        name: row.querySelector('.edit-name').value.trim(),
+        description: row.querySelector('.edit-description').value.trim(),
+        target_date: row.querySelector('.edit-target-date').value,
+        status: row.querySelector('.edit-status').value
+      };
+
+      const validationError = validateCourse(data);
+      if (validationError) {
+        showMessage(validationError, 'error');
+        return;
+      }
+
+      showLoading('Updating course...');
+      try {
+        const response = await fetch(API_BASE_URL + '/' + id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await readResponse(response);
+        showMessage(result.message || 'Course updated successfully.', 'success');
+        editingCourseId = null;
+        await loadCourses();
+      } catch (error) {
+        showMessage(error.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function handleDelete(id) {
+      const confirmed = confirm('Are you sure you want to remove this course?');
+      if (!confirmed) return;
+
+      showLoading('Deleting course...');
+      try {
+        const response = await fetch(API_BASE_URL + '/' + id, {
+          method: 'DELETE'
+        });
+
+        const result = await readResponse(response);
+        showMessage(result.message || 'Course deleted successfully.', 'success');
+        await loadCourses();
+      } catch (error) {
+        showMessage(error.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function startEdit(id) {
+      editingCourseId = id;
+      renderCourses();
+    }
+
+    function cancelEdit() {
+      editingCourseId = null;
+      renderCourses();
+    }
+
+    function renderCourses() {
+      if (!courses.length) {
+        coursesBody.innerHTML = '<tr><td colspan="7" class="empty">No courses found.</td></tr>';
+        return;
+      }
+
+      coursesBody.innerHTML = courses.map((course) => {
+        const isEditing = editingCourseId === course.id;
+
+        if (isEditing) {
+          return `
+            <tr id="row-${course.id}">
+              <td>${escapeHtml(course.id)}</td>
+              <td><input class="inline-input edit-name" type="text" value="${escapeHtml(course.name || '')}" /></td>
+              <td><textarea class="inline-textarea edit-description">${escapeHtml(course.description || '')}</textarea></td>
+              <td><input class="inline-input edit-target-date" type="date" value="${escapeHtml(course.target_date || '')}" /></td>
+              <td>
+                <select class="inline-select edit-status">
+                  <option value="Not Started" ${(course.status === 'Not Started') ? 'selected' : ''}>Not Started</option>
+                  <option value="In Progress" ${(course.status === 'In Progress') ? 'selected' : ''}>In Progress</option>
+                  <option value="Completed" ${(course.status === 'Completed') ? 'selected' : ''}>Completed</option>
+                </select>
+              </td>
+              <td>${formatDate(course.created_at)}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn-success" onclick="saveInlineEdit(${course.id})">Save</button>
+                  <button class="btn-secondary" onclick="cancelEdit()">Cancel</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+
+        return `
+          <tr id="row-${course.id}">
+            <td>${escapeHtml(course.id)}</td>
+            <td>${escapeHtml(course.name || '-')}</td>
+            <td>${escapeHtml(course.description || '-')}</td>
+            <td>${escapeHtml(course.target_date || '-')}</td>
+            <td>${statusBadge(course.status)}</td>
+            <td>${formatDate(course.created_at)}</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn-edit" onclick="startEdit(${course.id})">Edit</button>
+                <button class="btn-delete" onclick="handleDelete(${course.id})">Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const data = getFormData();
+      const validationError = validateCourse(data);
+
+      if (validationError) {
+        showMessage(validationError, 'error');
+        return;
+      }
+
+      await createCourse(data);
+    });
+
+    resetButton.addEventListener('click', function () {
+      resetForm();
+      showMessage('Form reset.', 'info');
+    });
+
+    loadCourses();
+  </script>
+</body>
+</html>

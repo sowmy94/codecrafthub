@@ -1,0 +1,31 @@
+[
+    {
+        "id": 1,
+        "name": "Python Basics",
+        "description": "Learn Python from scratch",
+        "target_date": "2026-04-10",
+        "status": "Not Started",
+        "created_at": "2026-03-18T22:52:42.291829"
+    },
+    {
+        "id": 2,
+        "title": "Python for Beginners",
+        "instructor": "John Doe",
+        "duration": "4 hours",
+        "status": "draft"
+    },
+    {
+        "id": 3,
+        "title": "Python for Beginners",
+        "instructor": "John Doe",
+        "duration": "4 hours",
+        "status": "draft"
+    },
+    {
+        "id": 4,
+        "title": "hello",
+        "instructor": "jsr",
+        "duration": "4",
+        "status": "draft"
+    }
+]
